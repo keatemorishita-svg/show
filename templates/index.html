@@ -178,6 +178,7 @@ const sendBtn = document.getElementById('sendBtn');
 
 // Controls toggle
 let controlsCollapsed = false;
+const clickedRows = new Set();
 const controlsEl = document.getElementById('controls');
 const controlsToggle = document.getElementById('controlsToggle');
 const toggleSummary = document.getElementById('toggleSummary');
@@ -221,7 +222,12 @@ document.querySelectorAll('.dim-chip').forEach(chip => {
     bar.querySelectorAll('.dim-chip').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
     active[bar.dataset.dim] = chip.dataset.key;
-    if (controlsCollapsed) updateToggleSummary();
+    if (controlsCollapsed) {
+      updateToggleSummary();
+    } else {
+      clickedRows.add(bar.dataset.dim);
+      if (clickedRows.size >= 3) collapseControls();
+    }
   });
 });
 
@@ -305,7 +311,6 @@ async function generate(showUser = true) {
     if (data.error) { addMessage('❌ ' + data.error, 'error'); }
     else {
       addMessage(data.reply, 'ai');
-      if (!controlsCollapsed) { collapseControls(); }
     }
   } catch (err) {
     loadingDiv.remove();
