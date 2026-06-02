@@ -42,7 +42,7 @@ PERSONAS = {
 
 DIMENSIONS = {
     "scenario": {
-        "label": "说什么",
+        "label": "语境",
         "options": {
             "project": {
                 "label": "项目",
@@ -71,7 +71,7 @@ DIMENSIONS = {
         },
     },
     "purpose": {
-        "label": "为什么发",
+        "label": "为何",
         "options": {
             "record": {
                 "label": "记录",
@@ -100,7 +100,7 @@ DIMENSIONS = {
         },
     },
     "rhythm": {
-        "label": "什么时候发",
+        "label": "何时",
         "options": {
             "morning": {
                 "label": "早上",

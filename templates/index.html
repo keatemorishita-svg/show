@@ -31,6 +31,8 @@
   }
 
   .controls { flex-shrink: 0; border-bottom: 1px solid var(--border); }
+  .controls-body { transition: max-height 0.3s; overflow: hidden; max-height: 200px; }
+  .controls.collapsed .controls-body { max-height: 0; }
   .dim-row { display: flex; align-items: center; padding: 0 8px; border-bottom: 1px solid rgba(255,255,255,0.03); }
   .dim-row:last-child { border-bottom: none; }
   .dim-tag {
@@ -52,6 +54,18 @@
   .dim-chip .icon { font-size: 1.2rem; display: block; line-height: 1.2; }
   .dim-chip .name { font-size: 12px; color: var(--text-muted); }
   .dim-chip.active .name { color: var(--text); }
+
+  .controls-toggle {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 6px 14px; cursor: pointer; min-height: 36px;
+    border-top: 1px solid rgba(255,255,255,0.03);
+  }
+  .toggle-summary { font-size: 12px; color: var(--text-muted); flex: 1; }
+  .toggle-arrow {
+    font-size: 12px; color: var(--text-muted); transition: transform 0.3s;
+    flex-shrink: 0; margin-left: 8px;
+  }
+  .controls.collapsed .toggle-arrow { transform: rotate(180deg); }
 
   .messages {
     flex: 1; overflow-y: auto; padding: 12px 10px;
@@ -115,6 +129,7 @@
 </div>
 
 <div class="controls" id="controls">
+  <div class="controls-body" id="controlsBody">
   {% for dim_key, dim in dimensions.items() %}
   <div class="dim-row">
     <span class="dim-tag">{{ dim.label }}</span>
@@ -128,6 +143,11 @@
     </div>
   </div>
   {% endfor %}
+  </div>
+  <div class="controls-toggle" id="controlsToggle" style="display:none">
+    <span class="toggle-summary" id="toggleSummary"></span>
+    <span class="toggle-arrow">▲</span>
+  </div>
 </div>
 
 <div class="messages" id="messages">
@@ -156,6 +176,36 @@ const messagesDiv = document.getElementById('messages');
 const msgInput = document.getElementById('msgInput');
 const sendBtn = document.getElementById('sendBtn');
 
+// Controls toggle
+let controlsCollapsed = false;
+const controlsEl = document.getElementById('controls');
+const controlsToggle = document.getElementById('controlsToggle');
+const toggleSummary = document.getElementById('toggleSummary');
+
+function updateToggleSummary() {
+  const labels = Object.entries(active).map(([dimKey, optKey]) => {
+    return DIMS[dimKey].options[optKey].label;
+  });
+  toggleSummary.textContent = labels.join(' · ');
+}
+
+function collapseControls() {
+  controlsEl.classList.add('collapsed');
+  controlsToggle.style.display = 'flex';
+  updateToggleSummary();
+  controlsCollapsed = true;
+}
+
+function expandControls() {
+  controlsEl.classList.remove('collapsed');
+  controlsToggle.style.display = 'none';
+  controlsCollapsed = false;
+}
+
+controlsToggle.addEventListener('click', () => {
+  if (controlsCollapsed) expandControls(); else collapseControls();
+});
+
 // Dimension chips
 document.querySelectorAll('.dim-chip').forEach(chip => {
   chip.addEventListener('click', () => {
@@ -163,6 +213,7 @@ document.querySelectorAll('.dim-chip').forEach(chip => {
     bar.querySelectorAll('.dim-chip').forEach(c => c.classList.remove('active'));
     chip.classList.add('active');
     active[bar.dataset.dim] = chip.dataset.key;
+    if (controlsCollapsed) updateToggleSummary();
   });
 });
 
@@ -244,7 +295,10 @@ async function generate(showUser = true) {
     const data = await resp.json();
     loadingDiv.remove();
     if (data.error) { addMessage('❌ ' + data.error, 'error'); }
-    else { addMessage(data.reply, 'ai'); }
+    else {
+      addMessage(data.reply, 'ai');
+      if (!controlsCollapsed) { collapseControls(); }
+    }
   } catch (err) {
     loadingDiv.remove();
     addMessage('❌ 网络错误，请检查服务器是否运行', 'error');
