@@ -206,6 +206,14 @@ controlsToggle.addEventListener('click', () => {
   if (controlsCollapsed) expandControls(); else collapseControls();
 });
 
+// Collapse controls on input focus or blank-area click
+msgInput.addEventListener('focus', () => {
+  if (!controlsCollapsed) collapseControls();
+});
+messagesDiv.addEventListener('click', (e) => {
+  if (!controlsCollapsed && e.target === messagesDiv) collapseControls();
+});
+
 // Dimension chips
 document.querySelectorAll('.dim-chip').forEach(chip => {
   chip.addEventListener('click', () => {
