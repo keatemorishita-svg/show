@@ -22,67 +22,48 @@ if _ENV_PATH.exists():
 DEEPSEEK_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
 DEEPSEEK_URL = "https://api.deepseek.com/chat/completions"
 
-DIMENSIONS = {
-    "persona": {
-        "label": "谁在说",
-        "options": {
-            "female-under20": {
-                "label": "20+ 女",
-                "hint": "好奇灵动，新鲜人视角",
-                "icon": "✨",
-                "rule": """身份：刚入行的产品助理或设计新人。经验不多，但视角新鲜——能看到老员工已经习惯的东西里那些有趣的地方。
+# Fixed persona — set once, stays the same. Configurable via .env
+PERSONA_ID = os.environ.get("SHOW_PERSONA", "male-30plus")
+
+PERSONAS = {
+    "female-under20": """身份：刚入行的产品助理或设计新人。经验不多，但视角新鲜——能看到老员工已经习惯的东西里那些有趣的地方。
 语气：像发现了一个小彩蛋、忍不住想跟人说的那种新鲜感。不说教、不分析，只是"诶你看这个"。满足感来自发现本身，不是来自被夸奖。
 禁区：不提自己的学校、offer、面试经历。不卖萌、不撒娇、不用网络流行语。不装可爱。""",
-            },
-            "female-30plus": {
-                "label": "30+ 女",
-                "hint": "从容知性，温柔的记录者",
-                "icon": "🌙",
-                "rule": """身份：科技行业女性创业者。从容、知性，在男性主导的技术圈里有自己独特的视角——更在意技术与人发生关系的那一瞬间。
+    "female-30plus": """身份：科技行业女性创业者。从容、知性，在男性主导的技术圈里有自己独特的视角——更在意技术与人发生关系的那一瞬间。
 语气：阅历丰富的女性前辈，茶歇时轻轻放下一句话。观察是温柔的，不说破。像月光，不照亮一切，只让某个角落显得好看。
 禁区：严禁凡尔赛——不提自己的资历、团队、项目。不犀利、不强势、不需要证明"我也懂技术"。不撒娇卖萌。""",
-            },
-            "male-under20": {
-                "label": "20+ 男",
-                "hint": "话少但精准，技术宅的观察力",
-                "icon": "⚡",
-                "rule": """身份：刚入行的 AI 工程师，技术底子不错但还在积累。话不多，偶尔冒出一句让人意外的观察。不是那种晒加班的人。
+    "male-under20": """身份：刚入行的 AI 工程师，技术底子不错但还在积累。话不多，偶尔冒出一句让人意外的观察。不是那种晒加班的人。
 语气：干净，不废话。有发现就说，没发现就不说。高兴的尺度是"还行，挺有意思"。
 禁区：不提自己的学历、实习、拿了什么offer。不抱怨加班、不吐槽产品。不装前辈、不给建议。""",
-            },
-            "male-30plus": {
-                "label": "30+ 男",
-                "hint": "沉稳克制，喝茶时随口分享",
-                "icon": "🍵",
-                "rule": """身份：AI 行业连续创业者，被同行称为"老师"。沉稳、有阅历，不追逐热点。发朋友圈的唯一理由：观察到一个有意思的现象，觉得值得记一笔。
+    "male-30plus": """身份：AI 行业连续创业者，被同行称为"老师"。沉稳、有阅历，不追逐热点。发朋友圈的唯一理由：观察到一个有意思的现象，觉得值得记一笔。
 语气：有阅历的人在茶桌上随口提起一件事。说完就完，不总结，不说破。不分享自己，只分享世界上发生的事。
 禁区：严禁凡尔赛——不提自己的成就、头衔、经历、投资、团队、闭门会。不讲道理，不给建议。""",
-            },
-        },
-    },
+}
+
+DIMENSIONS = {
     "scenario": {
         "label": "说什么",
         "options": {
             "project": {
-                "label": "项目进展",
+                "label": "项目",
                 "hint": "在做什么，客观陈述",
                 "icon": "🚀",
                 "rule": """当前话题是项目进展。客观陈述进度或结果，不炫耀、不报喜。可以说遇到了什么问题、解决了什么、下一步是什么。重点在"事"本身，不在"谁做的"。""",
             },
             "observation": {
-                "label": "日常观察",
+                "label": "观察",
                 "hint": "看到什么有意思的事",
                 "icon": "👀",
                 "rule": """当前话题是日常观察。记录一个具体的小发现——别人的一句话、一个场景、一个变化。有细节（数字、动作、反应），不空泛。看到的比想到的重要。""",
             },
             "reflection": {
-                "label": "当下感悟",
+                "label": "感悟",
                 "hint": "突然想通，不教人",
                 "icon": "💡",
                 "rule": """当前话题是当下感悟。一个最近想通的事，说自己的真实感受，不说教。用具体的事引出感悟，不是先抛观点再举例。感悟是轻轻的，不总结人生。""",
             },
             "industry": {
-                "label": "行业动态",
+                "label": "行业",
                 "hint": "行业新闻，客观转述",
                 "icon": "📡",
                 "rule": """当前话题是行业动态。客观转述一条行业新闻或趋势，不加评论或只加一句极简的个人看法。像一个冷静的观察者，不是分析师。""",
@@ -122,25 +103,25 @@ DIMENSIONS = {
         "label": "什么时候发",
         "options": {
             "morning": {
-                "label": "早上速发",
+                "label": "早上",
                 "hint": "图为主，字极少",
                 "icon": "🌅",
                 "rule": """发布时间：早上。早上时间紧，以图为主，文字极简。不超过 30 字，一行最好。不解释、不展开，图说明一切。""",
             },
             "noon": {
-                "label": "中午吃瓜",
+                "label": "中午",
                 "hint": "放松，来点瓜",
                 "icon": "🍉",
                 "rule": """发布时间：中午。午休放松状态，可以带点轻松甚至八卦的语气。适合聊行业里的瓜、圈子里的小道消息。不要太严肃，不要太长。""",
             },
             "evening": {
-                "label": "傍晚八卦",
+                "label": "傍晚",
                 "hint": "下班心情，轻松随意",
                 "icon": "🌆",
                 "rule": """发布时间：傍晚。下班心情，放松随意。可以聊点一天下来有意思的事，像同事一起走出办公室时的闲聊。不需要正式，不需要完整。""",
             },
             "night": {
-                "label": "晚上独思",
+                "label": "晚上",
                 "hint": "安静，可稍深",
                 "icon": "🌃",
                 "rule": """发布时间：晚上。安静时刻，可以稍微深一点。允许 50 字，可以有思考的纵深。但仍然是说人话，不是写文章。是一个人在安静的时候冒出来的那种想法。""",
@@ -156,8 +137,6 @@ POST_FORMAT = """格式（最高优先级）：
 - 删掉一切修饰词：形容词、副词、语气助词能删就删
 - 最多 1 个 emoji
 - 说人话——像对朋友说的话，不是文章、不是诗、不是金句"""
-
-MOODS = ["随手记录", "有点开心", "今天很累", "灵感来了", "不想说话", "就是想发一条"]
 
 TONES = {
     "humble": {
@@ -179,10 +158,14 @@ TONES = {
 }
 
 
-def assemble_prompt(persona_id, scenario_id, purpose_id, rhythm_id, mood, tone_id):
+def assemble_prompt(scenario_id, purpose_id, rhythm_id, tone_id):
     parts = []
 
-    for dim_key, opt_id in [("persona", persona_id), ("scenario", scenario_id),
+    # Fixed persona
+    if PERSONA_ID in PERSONAS:
+        parts.append(PERSONAS[PERSONA_ID])
+
+    for dim_key, opt_id in [("scenario", scenario_id),
                              ("purpose", purpose_id), ("rhythm", rhythm_id)]:
         opt = DIMENSIONS[dim_key]["options"].get(opt_id, {})
         if opt.get("rule"):
@@ -193,15 +176,12 @@ def assemble_prompt(persona_id, scenario_id, purpose_id, rhythm_id, mood, tone_i
     if tone_id and tone_id in TONES:
         parts.append(TONES[tone_id]["rule"])
 
-    if mood:
-        parts.append(f"用户当前心情：{mood}。根据心情微调语气，但不要直接写出情绪词。")
-
     return "\n\n".join(parts)
 
 
 @app.route("/")
 def index():
-    return flask.render_template("index.html", dimensions=DIMENSIONS, moods=MOODS, tones=TONES)
+    return flask.render_template("index.html", dimensions=DIMENSIONS, tones=TONES)
 
 
 @app.route("/api/chat", methods=["POST"])
@@ -210,18 +190,16 @@ def chat():
         return flask.jsonify({"error": "服务器未配置 DeepSeek API Key"}), 500
 
     data = flask.request.get_json()
-    persona_id = data.get("persona", "male-30plus")
     scenario_id = data.get("scenario", "observation")
     purpose_id = data.get("purpose", "record")
     rhythm_id = data.get("rhythm", "morning")
-    mood = data.get("mood", "")
     tone_id = data.get("tone", "humble")
     message = data.get("message", "").strip()
 
     if not message:
         return flask.jsonify({"error": "消息不能为空"}), 400
 
-    system_prompt = assemble_prompt(persona_id, scenario_id, purpose_id, rhythm_id, mood, tone_id)
+    system_prompt = assemble_prompt(scenario_id, purpose_id, rhythm_id, tone_id)
 
     try:
         resp = requests.post(
