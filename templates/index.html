@@ -170,7 +170,9 @@ document.querySelectorAll('.dim-options').forEach(bar => {
 
 let activeTone = 'humble';
 let lastUserMsg = '';
+let fetchedContent = '';
 let firstMsg = true;
+const URL_RE = /^https?:\/\/\S+$/i;
 
 const messagesDiv = document.getElementById('messages');
 const msgInput = document.getElementById('msgInput');
@@ -282,9 +284,43 @@ async function generate(showUser = true) {
     lastUserMsg = msgInput.value.trim();
     if (!lastUserMsg) return;
     msgInput.value = '';
-    addMessage(lastUserMsg, 'user');
+    const isUrl = URL_RE.test(lastUserMsg);
+    addMessage(isUrl ? '🔗 ' + lastUserMsg.slice(0, 50) + '...' : lastUserMsg, 'user');
+
+    if (isUrl) {
+      // Fetch URL content first
+      const fetchDiv = document.createElement('div');
+      fetchDiv.className = 'msg ai loading';
+      fetchDiv.textContent = '提取内容...';
+      messagesDiv.appendChild(fetchDiv);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+      try {
+        const fResp = await fetch('/api/fetch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: lastUserMsg }),
+        });
+        const fData = await fResp.json();
+        fetchDiv.remove();
+        if (fData.error) { addMessage('❌ ' + fData.error, 'error'); sendBtn.disabled = false; msgInput.disabled = false; return; }
+        fetchedContent = fData.content;
+        const label = fData.type === 'youtube' ? 'YouTube' : fData.type === 'bilibili' ? 'B站' : '文章';
+        const tp = fData.title ? `「${fData.title.slice(0, 40)}」` : '';
+        const subNote = (fData.has_subtitle === false) ? ' ⚠ 无字幕，仅基于标题生成' : '';
+        addMessage(label + tp + '  约 ' + fetchedContent.length + ' 字' + subNote, 'ai');
+      } catch (err) {
+        fetchDiv.remove();
+        addMessage('❌ 内容提取失败，请直接粘贴正文', 'error');
+        sendBtn.disabled = false; msgInput.disabled = false;
+        return;
+      }
+    } else {
+      fetchedContent = lastUserMsg;
+    }
   }
 
+  const message = fetchedContent || lastUserMsg;
   sendBtn.disabled = true;
   msgInput.disabled = true;
 
@@ -303,7 +339,7 @@ async function generate(showUser = true) {
         purpose: active.purpose,
         rhythm: active.rhythm,
         tone: activeTone,
-        message: lastUserMsg,
+        message: message,
       }),
     });
     const data = await resp.json();
