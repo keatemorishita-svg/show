@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
@@ -126,6 +126,10 @@
 <div class="header">
   <span class="logo">Show</span>
   <span class="badge">朋友圈文案</span>
+  <select id="providerSelect" style="margin-left:auto;background:var(--bg-card);color:var(--text);border:1px solid var(--border);padding:4px 8px;border-radius:4px;font-size:12px;font-family:inherit;">
+    <option value="deepseek">DeepSeek</option>
+    <option value="openai">OpenAI</option>
+  </select>
 </div>
 
 <div class="controls" id="controls">
@@ -340,6 +344,7 @@ async function generate(showUser = true) {
         rhythm: active.rhythm,
         tone: activeTone,
         message: message,
+        provider: document.getElementById('providerSelect').value,
       }),
     });
     const data = await resp.json();
